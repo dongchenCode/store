@@ -1,0 +1,16 @@
+{
+	"folders": [
+		{ "path": "." },
+		{ "path": "frontend" },
+    { "path": "backend/core" }
+	],
+  "settings": {
+    "files.exclude": {
+      "**/node_modules": true,
+      "**/dist": true,
+      "**/__pycache__": true,
+      "**/.venv": true,
+    },
+    "liveServer.settings.multiRootWorkspaceName": "deercal_store"
+  }
+}

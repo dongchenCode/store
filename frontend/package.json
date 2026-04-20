@@ -1,0 +1,11 @@
+{
+  "name": "store",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "admin",
+    "merchant",
+    "h5-lm"
+  ],
+  "packageManager": "yarn@4.12.0"
+}

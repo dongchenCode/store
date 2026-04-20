@@ -1,0 +1,23 @@
+main:
+  credentials:
+    harbor: harbor-username-password
+    ssh: ssh-key
+  docker_registry: harbor.flownimal.com
+  build:
+    enabled: true
+    core_repository: store/core
+    frontend_repository: store/frontend
+  deploy:
+    enabled: true
+    server_list:
+      - server: 101.37.127.136
+        user: root
+        path: /opt/jenkins-deploy/store
+        compose_file: docker-compose.deploy.yml
+        env_file_id: ecb95f1c-64fb-44da-b3cf-c3889144ed30	  # Jenkins Config File Provider 中的文件 ID
+        core_host_port: 9501  # core 主机端口
+        admin_host_port: 9502  # admin 主机端口
+        merchant_host_port: 9503  # merchant 主机端口
+        h5_lm_host_port: 9505  # h5-lm 主机端口
+        container_suffix: # 容器名称后缀
+        image_tag: # 指定 image_tag，留空则使用最新的 Git 提交哈希

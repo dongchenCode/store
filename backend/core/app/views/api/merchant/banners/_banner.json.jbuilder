@@ -1,0 +1,13 @@
+json.id banner.id
+json.title banner.title
+json.image_url banner.image_url
+json.link_url banner.link_url
+json.platform banner.platform
+json.platform_name banner.human_platform
+json.sort_order banner.sort_order
+json.status banner.status
+json.status_name banner.human_status
+json.start_at banner.start_at&.iso8601
+json.end_at banner.end_at&.iso8601
+json.created_at banner.created_at.iso8601
+json.updated_at banner.updated_at.iso8601

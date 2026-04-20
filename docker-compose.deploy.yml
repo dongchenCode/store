@@ -1,0 +1,273 @@
+# Docker Compose 配置 - 生产环境
+# 此文件用于生产环境部署，通过 Jenkins 自动部署到服务器
+
+services:
+  db:
+    image: postgres:16.6-alpine
+    container_name: store-db${CONTAINER_SUFFIX:-}
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: "${POSTGRES_USER:-store}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+      POSTGRES_DB: "${POSTGRES_DB:-store}"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-store}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  redis:
+    image: redis:7.2.5-alpine
+    container_name: store-redis${CONTAINER_SUFFIX:-}
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  mongo:
+    image: mongo:8.0.17-noble
+    container_name: store-mongo${CONTAINER_SUFFIX:-}
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGODB_USER:-store}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGODB_PASSWORD}
+    command: >
+      mongod
+      --quiet
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  sidekiq:
+    image: ${DOCKER_REGISTRY}/${CORE_IMAGE_NAME}:${IMAGE_TAG}
+    container_name: store-sidekiq${CONTAINER_SUFFIX:-}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-store}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-store}"
+      REDIS_URL: "redis://redis:6379/0"
+      MONGODB_DATABASE: "${MONGODB_DATABASE:-store}"
+      MONGODB_HOST: "mongo:27017"
+      MONGODB_USER: "${MONGODB_USER:-store}"
+      MONGODB_PASSWORD: "${MONGODB_PASSWORD}"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: bundle exec sidekiq -e production
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:7433/up"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '1'
+          memory: 1G
+
+  core:
+    image: ${DOCKER_REGISTRY}/${CORE_IMAGE_NAME}:${IMAGE_TAG}
+    container_name: store-core${CONTAINER_SUFFIX:-}
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "${CORE_HOST_PORT:-3000}:3000"
+    environment:
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-store}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-store}"
+      REDIS_URL: "redis://redis:6379/0"
+      MONGODB_DATABASE: "${MONGODB_DATABASE:-store}"
+      MONGODB_HOST: "mongo:27017"
+      MONGODB_USER: "${MONGODB_USER:-store}"
+      MONGODB_PASSWORD: "${MONGODB_PASSWORD}"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/up"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '1'
+          memory: 1G
+
+  admin:
+    image: ${DOCKER_REGISTRY}/${FRONTEND_IMAGE_NAME}:${IMAGE_TAG}
+    container_name: store-admin${CONTAINER_SUFFIX:-}
+    restart: unless-stopped
+    ports:
+      - "${ADMIN_HOST_PORT:-5173}:80"
+    environment:
+      # Nginx 静态文件根目录（默认: /usr/share/nginx/html）
+      NGINX_ROOT: "/usr/share/nginx/html/spa/admin"
+      # 后端地址
+      CORE_HOST: "http://core:3000"
+      # 静态资源缓存时间（默认: 1y）
+      STATIC_CACHE_TIME: "1y"
+      # 代理超时时间（默认: 60s）
+      PROXY_TIMEOUT: "60s"
+      # 前端运行时配置
+      YIDUN_CAPTCHA_ID: "${YIDUN_CAPTCHA_ID}"
+      # API_BASE_URL: "${API_BASE_URL:-}"
+    depends_on:
+      core:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '1'
+          memory: 1G
+
+  merchant:
+    image: ${DOCKER_REGISTRY}/${FRONTEND_IMAGE_NAME}:${IMAGE_TAG}
+    container_name: store-merchant${CONTAINER_SUFFIX:-}
+    restart: unless-stopped
+    ports:
+      - "${MERCHANT_HOST_PORT:-5174}:80"
+    environment:
+      # Nginx 静态文件根目录（默认: /usr/share/nginx/html）
+      NGINX_ROOT: "/usr/share/nginx/html/spa/merchant"
+      # 后端地址
+      CORE_HOST: "http://core:3000"
+      # 静态资源缓存时间（默认: 1y）
+      STATIC_CACHE_TIME: "1y"
+      # 代理超时时间（默认: 60s）
+      PROXY_TIMEOUT: "60s"
+      # 前端运行时配置
+      YIDUN_CAPTCHA_ID: "${YIDUN_CAPTCHA_ID}"
+      # API_BASE_URL: "${API_BASE_URL:-}"
+    depends_on:
+      core:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '1'
+          memory: 1G
+
+  h5-lm:
+    image: ${DOCKER_REGISTRY}/${FRONTEND_IMAGE_NAME}:${IMAGE_TAG}
+    container_name: store-h5-lm${CONTAINER_SUFFIX:-}
+    restart: unless-stopped
+    ports:
+      - "${H5_LM_HOST_PORT:-5176}:80"
+    environment:
+      # Nginx 静态文件根目录（默认: /usr/share/nginx/html）
+      NGINX_ROOT: "/usr/share/nginx/html/spa/h5-lm"
+      # 后端地址
+      CORE_HOST: "http://core:3000"
+      # 静态资源缓存时间（默认: 1y）
+      STATIC_CACHE_TIME: "1y"
+      # 代理超时时间（默认: 60s）
+      PROXY_TIMEOUT: "60s"
+      # 前端运行时配置
+      YIDUN_CAPTCHA_ID: "${YIDUN_CAPTCHA_ID}"
+      # API_BASE_URL: "${API_BASE_URL:-}"
+    depends_on:
+      core:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '1'
+          memory: 1G
+
+volumes:
+  postgres_data:
+  redis_data:
+  mongo_data:

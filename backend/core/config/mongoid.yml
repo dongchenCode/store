@@ -1,0 +1,35 @@
+development:
+  clients:
+    default:
+      database: <%= ENV['MONGODB_DATABASE'].presence || 'deercal_store_development' %>
+      hosts:
+        - <%= ENV['MONGODB_HOST'].presence || 'localhost:27017' %>
+      options:
+        server_selection_timeout: 5
+        max_pool_size: 10
+        min_pool_size: 1
+
+test:
+  clients:
+    default:
+      database: deercal_store_test
+      hosts:
+        - localhost:27017
+      options:
+        server_selection_timeout: 5
+        max_pool_size: 5
+        min_pool_size: 1
+
+production:
+  clients:
+    default:
+      database: <%= ENV['MONGODB_DATABASE'].presence || 'deercal_store_development' %>
+      hosts:
+        - <%= ENV['MONGODB_HOST'].presence || 'localhost:27017' %>
+      options:
+        user: <%= ENV['MONGODB_USER'].presence %>
+        password: <%= ENV['MONGODB_PASSWORD'].presence %>
+        auth_source: <%= ENV['MONGODB_AUTH_SOURCE'].presence || 'admin' %>
+        server_selection_timeout: 5
+        max_pool_size: <%= ENV.fetch('MONGODB_MAX_POOL_SIZE', 10) %>
+        min_pool_size: <%= ENV.fetch('MONGODB_MIN_POOL_SIZE', 2) %>

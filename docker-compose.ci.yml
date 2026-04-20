@@ -1,0 +1,16 @@
+services:
+  core-builder:
+    build:
+      context: backend/core
+      dockerfile: Dockerfile
+    image: ${DOCKER_REGISTRY}/${CORE_IMAGE_NAME}:${IMAGE_TAG}
+    # 仅用于构建，不启动
+    command: "true"
+
+  frontend-builder:
+    build:
+      context: frontend
+      dockerfile: Dockerfile
+    image: ${DOCKER_REGISTRY}/${FRONTEND_IMAGE_NAME}:${IMAGE_TAG}
+    # 仅用于构建，不启动
+    command: "true"

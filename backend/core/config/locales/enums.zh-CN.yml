@@ -1,0 +1,126 @@
+zh-CN:
+  # 枚举翻译（供 EnumTranslatable concern 使用）
+  enums:
+    # 订单
+    order:
+      status:
+        pending_payment: 待支付
+        paid: 已支付
+        shipped: 已发货
+        received: 已收货
+        completed: 已完成
+        cancelled: 已取消
+      shipping_type:
+        physical: 实物发货
+        virtual: 虚拟发货
+
+    # 售后工单
+    after_sale_ticket:
+      request_type:
+        return_refund: 退货退款
+        exchange: 换货
+        refund_only: 仅退款
+        reshipment: 补发
+        other: 其他
+      status:
+        pending: 待处理
+        processing: 处理中
+        pending_return: 待退货
+        returned: 已退货
+        exchanged: 已换货
+        refunded: 已退款
+        closed: 已完结
+        cancelled: 已取消
+        rejected: 已拒绝
+      resolution_type:
+        res_exchange: 换货
+        res_return_refund: 退货退款
+        res_refund_only: 仅退款
+        res_reshipment: 补发
+        res_reject: 拒绝
+
+    # 交易流水
+    payment_transaction:
+      transaction_type:
+        pay: 支付
+        refund: 退款
+      payment_method:
+        lm: 禄鸣
+        wx: 微信
+      status:
+        pending: 待处理
+        success: 成功
+        failed: 失败
+
+    # 优惠券
+    coupon:
+      coupon_type:
+        amount_off: 满减券
+        percentage_off: 折扣券
+        fixed_amount: 立减券
+        shipping_free: 运费券
+      scope_type:
+        all_products: 全场通用
+        category: 指定品类
+        specific_products: 指定商品
+      validity_type:
+        fixed_period: 固定时间段
+        relative_days: 领取后N天
+      status:
+        draft: 草稿
+        active: 进行中
+        paused: 已暂停
+        finished: 已结束
+      scene:
+        general: 通用领取
+        new_user: 新用户注册赠送
+        activity: 活动赠送
+        targeted: 定向发放
+
+    # 商户
+    merchant:
+      status:
+        inactive: 未激活
+        active: 已激活
+
+    # 轮播图
+    banner:
+      status:
+        inactive: 已禁用
+        active: 已启用
+      platform:
+        all: 全部平台
+        h5: H5
+        miniprogram: 小程序
+
+    # 分佣记录
+    commission_record:
+      status:
+        pending: 待结算
+        settled: 已结算
+        cancelled: 已取消
+
+    # 商品（MongoDB，status 不是 enum）
+    product:
+      status:
+        draft: 草稿
+        pending_review: 待审核
+        active: 已上架
+        inactive: 已下架
+        banned: 已禁用
+
+    # 售后工单日志
+    after_sale_ticket_log:
+      action:
+        created: 创建工单
+        accepted: 接受工单
+        approved_return: 同意退货
+        confirmed_return: 确认收货
+        returned: 用户已退货
+        refunded: 已退款
+        exchanged: 已换货
+        reshiped: 已补发
+        rejected: 拒绝工单
+        closed: 完结工单
+        cancelled: 取消工单
+        commented: 添加备注

@@ -1,0 +1,11 @@
+json.id category.id.to_s
+json.name category.name
+json.path category.path
+json.level category.level
+json.sort_order category.sort_order
+json.status category.status
+json.icon category.icon
+json.description category.description
+json.products_count category.products_count
+json.created_at category.created_at.iso8601
+json.updated_at category.updated_at.iso8601

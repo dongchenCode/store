@@ -1,0 +1,20 @@
+FROM node:20-alpine
+
+# 启用 corepack 以支持 yarn 4
+RUN corepack enable
+
+WORKDIR /workspace
+
+# 配置 yarn 镜像源
+RUN yarn config set npmRegistryServer https://registry.npmmirror.com
+
+# 复制 workspace 配置和 lock 文件
+COPY package.json yarn.lock ./
+
+# 复制前端项目的 package.json
+COPY admin/package.json ./admin/
+COPY merchant/package.json ./merchant/
+COPY h5-lm/package.json ./h5-lm/
+
+# 安装依赖（yarn install 会自动创建 .yarn 和 PnP 文件）
+RUN yarn install

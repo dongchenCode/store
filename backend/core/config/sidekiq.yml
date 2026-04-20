@@ -1,0 +1,11 @@
+:concurrency: 5
+
+:queues:
+  - [default, 1]
+  - [high, 2]
+
+development:
+  :concurrency: 5
+
+production:
+  :concurrency: 10

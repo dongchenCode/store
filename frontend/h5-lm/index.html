@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, viewport-fit=cover" />
+    <meta name="format-detection" content="telephone=no" />
+    <script src="/config.js"></script>
+    <script src="/yidun-captcha.js"></script>
+    <script type="text/javascript">
+      // 扩展 /config.js 中的 window.APP_CONFIG 配置
+      window.APP_CONFIG = Object.assign(
+        {
+          // 默认配置
+          appName: '禄鸣商城',
+          pageTitle: '禄鸣商城',
+          merchantCode: 'VKHLTE0P',
+          appKey: 'h5-lm',
+          // 小程序客服页面路径
+          customerServicePath: '/pages/home/ContactServerPage',
+          // 小程序首页路径（401时跳转）
+          miniProgramHomePath: '/pages/home/HomePage',
+        },
+        window.APP_CONFIG || {}
+      );
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

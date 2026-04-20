@@ -1,0 +1,58 @@
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs（使用 Docker logs）
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# 文档（不需要打包进镜像）
+*.md
+
+# Environment variables（容器运行时注入）
+.env
+.env.*
+
+# Node.js / Frontend
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Yarn 4 (PnP)
+.pnp.*
+.yarn/cache/
+.yarn/install-state.gz
+.yarn/unplugged/
+
+# Frontend build output (开发时生成的构建产物)
+*/dist/
+*/build/
+*/.vite/
+
+# Frontend development files
+*/.env.local
+*/.env.*.local
+*/vite.config.js.timestamp-*
+
+# Test files
+*/**/*.spec.js
+*/**/*.test.js
+*/**/__tests__/
+
+# Frontend source maps (生产环境不需要)
+*/**/*.map
+# frontend/*/src/
+# frontend/*/public/

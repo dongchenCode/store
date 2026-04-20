@@ -1,0 +1,58 @@
+zh-CN:
+  errors:
+    messages:
+      taken: "已被使用"
+      blank: "不能为空"
+      invalid: "格式不正确"
+      too_short: "太短（最少 %{count} 个字符）"
+      too_long: "太长（最多 %{count} 个字符）"
+      confirmation: "两次输入不一致"
+      not_a_number: "不是有效的数字"
+      greater_than: "必须大于 %{count}"
+      greater_than_or_equal_to: "必须大于或等于 %{count}"
+      less_than: "必须小于 %{count}"
+      less_than_or_equal_to: "必须小于或等于 %{count}"
+
+  activerecord:
+    errors:
+      messages:
+        taken: "已被使用"
+        blank: "不能为空"
+        invalid: "格式不正确"
+        record_invalid: "验证失败: %{errors}"
+      models:
+        user:
+          attributes:
+            email:
+              taken: "该邮箱已被注册"
+              invalid: "邮箱格式不正确"
+              blank: "邮箱不能为空"
+            phone:
+              taken: "该手机号已被注册"
+              invalid: "手机号格式不正确"
+              blank: "手机号不能为空"
+            password:
+              too_short: "密码太短（最少 %{count} 个字符）"
+              blank: "密码不能为空"
+            password_confirmation:
+              confirmation: "两次密码输入不一致"
+
+    models:
+      coupon: 优惠券
+      user_coupon: 用户优惠券
+      product: 商品
+      order: 订单
+      merchant: 商户
+      user: 用户
+      after_sale_ticket: 售后工单
+      payment_transaction: 交易流水
+      commission_record: 分佣记录
+
+    attributes:
+      coupon:
+        name: 名称
+        description: 描述
+        coupon_type: 优惠类型
+        scope_type: 使用范围
+        validity_type: 有效期类型
+        status: 状态

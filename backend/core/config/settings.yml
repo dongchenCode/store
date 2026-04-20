@@ -1,0 +1,54 @@
+# Application-wide settings
+# These settings can be overridden by environment-specific files
+# Use <%= ENV['VARIABLE_NAME'] %> to read from environment variables
+
+# Application name
+app_name: <%= ENV.fetch('APP_NAME', "禄鸣商铺") %>
+# Application version
+app_version: <%= ENV['APP_VERSION'] || '0.1.0' %>
+
+# Sidekiq Web UI Basic Auth Username
+sidekiq_web_username: <%= ENV.fetch('SIDEKIQ_WEB_USERNAME', "admin") %>
+# Sidekiq Web UI Basic Auth Password
+sidekiq_web_password: <%= ENV.fetch('SIDEKIQ_WEB_PASSWORD', "admin123") %>
+
+# Fake SMS Code for development and test environments
+fake_sms_code: <%= ENV.fetch('FAKE_SMS_CODE', '') %>
+
+gearbox:
+  host: <%= ENV.fetch('GEARBOX_HOST', '') %>
+  app_id: <%= ENV.fetch('GEARBOX_APP_ID', '') %>
+
+# Yidun CAPTCHA settings
+yidun:
+  secret_id: <%= ENV['YIDUN_SECRET_ID'] || '' %>
+  secret_key: <%= ENV['YIDUN_SECRET_KEY'] || '' %>
+  captcha_id: <%= ENV['YIDUN_CAPTCHA_ID'] || '' %>
+
+qiniu:
+  access: <%= ENV['QINIU_ACCESS'] || '' %>
+  secret: <%= ENV['QINIU_SECRET'] || '' %>
+  bucket: <%= ENV['QINIU_BUCKET'] || '' %>
+  host: <%= ENV['QINIU_HOST'] || '' %>
+
+# OAuth2 配置 (用于 Admin 登录)
+oauth2:
+  gearbox:
+    # OAuth2 Provider 的地址
+    site: <%= ENV.fetch('GEARBOX_OAUTH2_SITE', 'https://your-oauth2-provider.com') %>
+    # 客户端 ID
+    client_id: <%= ENV.fetch('GEARBOX_OAUTH2_CLIENT_ID', '') %>
+    # 客户端密钥
+    client_secret: <%= ENV.fetch('GEARBOX_OAUTH2_CLIENT_SECRET', '') %>
+    # 授权范围
+    scope: <%= ENV.fetch('GEARBOX_OAUTH2_SCOPE', '') %>
+    # 回调 URL
+    callback_url: <%= ENV.fetch('GEARBOX_OAUTH2_CALLBACK_URL', '') %>
+
+# Kuaidi100 Express API Configuration
+kuaidi100:
+  key: <%= ENV['KUAIDI100_KEY'] || '' %>
+  customer: <%= ENV['KUAIDI100_CUSTOMER'] || '' %>
+  secret: <%= ENV['KUAIDI100_SECRET'] || '' %>
+  userid: <%= ENV['KUAIDI100_USERID'] || '' %>
+  callback_base_url: <%= ENV['KUAIDI100_CALLBACK_BASE_URL'] || '' %>

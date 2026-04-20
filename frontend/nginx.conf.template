@@ -1,0 +1,51 @@
+server {
+    listen 80;
+    server_name _;
+
+    client_max_body_size 50M;
+    
+    # 启用 gzip 压缩
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css text/xml text/javascript application/javascript application/json application/xml+rss application/rss+xml font/truetype font/opentype application/vnd.ms-fontobject image/svg+xml;
+
+    root ${NGINX_ROOT};
+
+    # 健康检查端点
+    location /health {
+        access_log off;
+        default_type text/plain;
+        return 200 "healthy";
+    }
+
+    # 后端 API 代理 (core)
+    location ~ ^/(api|assets) {
+        proxy_pass ${CORE_HOST};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_connect_timeout ${PROXY_TIMEOUT};
+        proxy_send_timeout ${PROXY_TIMEOUT};
+        proxy_read_timeout ${PROXY_TIMEOUT};
+    }
+
+    # 静态资源缓存（优先级高，放在前面）
+    location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$ {
+        expires ${STATIC_CACHE_TIME};
+        add_header Cache-Control "public, immutable";
+    }
+
+    # 前端 SPA 路由（优先级低，兜底）
+    location / {
+        try_files $uri /index.html;
+    }
+
+    # 错误页面
+    error_page 500 502 503 504 /50x.html;
+    location = /50x.html {
+        root /usr/share/nginx/html;
+    }
+}

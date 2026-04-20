@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- 运行时配置 - 部署时可修改 -->
+    <script src="/config.js"></script>
+    <!-- 易盾图形验证码SDK -->
+    <script src="/yidun-captcha.js"></script>
+    <script type="text/javascript">
+      // 扩展 /config.js 中的 window.APP_CONFIG 配置
+      window.APP_CONFIG = Object.assign(
+        {
+          // 默认配置
+          appName: '商户中心',
+          pageTitle: '商户中心',
+        },
+        window.APP_CONFIG || {}
+      );
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
